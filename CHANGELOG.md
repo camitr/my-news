@@ -4,6 +4,8 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH.
 
 ## Unreleased
 
+## 1.0.1 - 2026-12-31
+
 - Much faster: repeated stories are checked only when the news changes, and phones get an optimised build.
 
 ## 1.0.0 - 2026-12-30
