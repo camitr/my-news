@@ -1,0 +1,22 @@
+# Anews
+
+An Android news app: the top 10 tech stories, top 5 from India, top 5 from the world and
+top 5 in science on one page, plus a tab for each category (also Business, Sport, Health and
+Entertainment). The Tech tab can switch to
+Hacker News, which then also fills the tech top 10. Stories open in the browser. The last loaded stories stay readable offline.
+
+News comes straight from publishers' public RSS feeds, so there is no account, API key or server.
+Feeds and the number of stories per section are listed at the top of `News.kt`.
+Check each publisher's feed terms before distributing the app.
+
+## Build and test
+
+    export JAVA_HOME=~/dev/jdk17
+    ./gradlew assembleDebug testDebugUnitTest
+
+The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+
+## Run on a phone over Wi-Fi
+
+Turn on Developer options > Wireless debugging on the phone (Android 11 or later), run
+`scripts/dev-phone.sh pair` once, then `scripts/dev-phone.sh`.
