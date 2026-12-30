@@ -140,6 +140,10 @@ private fun LazyListScope.home(
         }
         stories(category, articles, onOpen)
     }
+    item(key = "version") {
+        Text("Anews ${BuildConfig.VERSION_NAME}", Modifier.fillMaxWidth().padding(top = 24.dp), style = Small,
+            textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 }
 
 private fun LazyListScope.category(category: Category, state: Section, retry: () -> Unit, onOpen: (Article) -> Unit) {

@@ -3,6 +3,11 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// version.txt holds MAJOR.MINOR.PATCH. Android also needs a whole number that always grows: 1.2.3 -> 10203.
+val appVersion = providers.fileContents(rootProject.layout.projectDirectory.file("version.txt")).asText.get().trim()
+val versionParts = Regex("""(\d+)\.(\d{1,2})\.(\d{1,2})""").matchEntire(appVersion)?.destructured?.toList()?.map(String::toInt)
+    ?: error("version.txt must look like 1.2.3, with minor and patch below 100, but is \"$appVersion\"")
+
 android {
     namespace = "io.github.camitr.mynews"
     compileSdk = 37
@@ -10,10 +15,13 @@ android {
         applicationId = "io.github.camitr.mynews"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = versionParts[0] * 10_000 + versionParts[1] * 100 + versionParts[2]
+        versionName = appVersion
     }
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

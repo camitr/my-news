@@ -224,7 +224,7 @@ private fun fetch(source: Source): List<Article> {
     val conn = URL(source.url).openConnection() as HttpURLConnection
     conn.connectTimeout = 10_000
     conn.readTimeout = 15_000
-    conn.setRequestProperty("User-Agent", "Anews/1.0 (Android)")
+    conn.setRequestProperty("User-Agent", "Anews/${BuildConfig.VERSION_NAME} (Android)")
     try {
         if (conn.responseCode != 200) throw IOException("HTTP ${conn.responseCode}")
         return conn.inputStream.use { parseFeed(it, source.name) }

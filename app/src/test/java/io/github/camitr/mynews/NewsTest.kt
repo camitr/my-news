@@ -137,6 +137,13 @@ class NewsTest {
         compose.onNodeWithText("Top 10 on Hacker News").assertIsDisplayed()
     }
 
+    @Test fun showsVersion() {
+        val state = Category.home(false).associateWith { c -> Section(Edition(listOf(article("${c.label} headline")), now)) }
+        compose.setContent { NewsTheme(false) { NewsScreen(state, { _, _ -> }, {}) } }
+        compose.onAllNodes(hasScrollToIndexAction()).onLast().performScrollToNode(hasText("Anews ${BuildConfig.VERSION_NAME}"))
+        assertTrue(BuildConfig.VERSION_NAME.matches(Regex("\\d+\\.\\d+\\.\\d+")))
+    }
+
     @Test fun offlineShowsRetry() {
         var retried = false
         compose.setContent { NewsTheme(false) { NewsScreen(Category.home(false).associateWith { Section(failed = true) }, { _, force -> retried = force }, {}) } }

@@ -20,3 +20,10 @@ The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 
 Turn on Developer options > Wireless debugging on the phone (Android 11 or later), run
 `scripts/dev-phone.sh pair` once, then `scripts/dev-phone.sh`.
+
+## Versions
+
+The app follows [Semantic Versioning](https://semver.org). The number lives in `version.txt`.
+Add notes under "Unreleased" in `CHANGELOG.md` as you work and commit them, then run
+`scripts/release.sh patch` (fixes), `minor` (new features) or `major` (big changes).
+It runs the tests, commits, and tags the release, for example `v1.1.0`.
