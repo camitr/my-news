@@ -12,7 +12,7 @@ ADB=${ADB:-$SDK/platform-tools/adb}
 if [[ -z ${JAVA_HOME:-} && -d $HOME/dev/jdk17 ]]; then export JAVA_HOME=$HOME/dev/jdk17; fi
 APP=io.github.camitr.mynews
 PHONE=${2:-}   # optional IP:port of the phone
-APK=app/build/outputs/apk/debug/app-debug.apk
+APK=app/build/outputs/apk/release/app-release.apk
 
 [[ -x $ADB ]] || { echo "adb not found at $ADB; set ANDROID_HOME" >&2; exit 1; }
 say() { printf '\n[phone %(%H:%M:%S)T] %s\n' -1 "$*"; }
@@ -54,7 +54,7 @@ find_phone() {
 
 watch() {
   # Gradle stops watching when stdin closes, so give it one that stays open.
-  ./gradlew --continuous --console=plain assembleDebug < <(exec tail --pid=$$ -f /dev/null) &
+  ./gradlew --continuous --console=plain assembleRelease < <(exec tail --pid=$$ -f /dev/null) &
   local gradle=$! serial hash previous="" installed="" waiting=""
   trap 'kill "$gradle" 2>/dev/null' EXIT
   trap 'exit 0' INT TERM

@@ -18,6 +18,16 @@ android {
         versionCode = versionParts[0] * 10_000 + versionParts[1] * 100 + versionParts[2]
         versionName = appVersion
     }
+    buildTypes {
+        release {
+            // Much faster on a phone than a debug build.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            // For personal use. Use a private key before giving the app to others.
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
     buildFeatures {
         compose = true
         buildConfig = true

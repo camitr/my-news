@@ -27,7 +27,7 @@ trap 'git checkout -q HEAD -- version.txt CHANGELOG.md; echo "Release stopped; n
 echo "$new" > version.txt
 sed -i "s/^## Unreleased\$/## Unreleased\n\n## $new - $(date +%F)/" CHANGELOG.md
 if [[ -z ${JAVA_HOME:-} && -d $HOME/dev/jdk17 ]]; then export JAVA_HOME=$HOME/dev/jdk17; fi
-./gradlew --console=plain testDebugUnitTest assembleDebug
+./gradlew --console=plain testDebugUnitTest assembleRelease
 git commit -q -m "Release $new" -- version.txt CHANGELOG.md
 trap - EXIT
 git tag -a "v$new" -m "Anews $new"

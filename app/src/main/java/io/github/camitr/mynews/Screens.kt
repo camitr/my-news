@@ -97,6 +97,11 @@ fun NewsScreen(
             HorizontalPager(pager, Modifier.weight(1f), key = { it }) { page ->
                 val shown = if (page == 0) home else listOf(categoryAt(page))
                 val states = shown.map { sections[it] ?: Section(loading = true) }
+                val editions = home.mapNotNull { c -> sections[c]?.edition?.let { c to it } }.toMap()
+                // Only when stories change, not each time a section starts or stops loading.
+                val top = remember(page == 0, hackerNews, editions) {
+                    if (page == 0) homeSections(editions, hackerNews) else emptyMap()
+                }
                 PullToRefreshBox(
                     isRefreshing = states.any { it.loading } && states.any { it.edition != null },
                     onRefresh = { load(shown, true) },
@@ -106,7 +111,7 @@ fun NewsScreen(
                     CompositionLocalProvider(LocalFetchedAt provides states.maxOf { it.edition?.fetchedAt ?: 0L }) {
                         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = bottom + 24.dp)) {
                             if (Category.tabs.getOrNull(page - 1) == Category.TECH) item(key = "source") { TechSource(hackerNews, onHackerNews) }
-                            if (page == 0) home(sections, hackerNews, { goTo(if (it == home[0]) 1 else Category.tabs.indexOf(it) + 1) }, { load(it, true) }, onOpen)
+                            if (page == 0) home(top, sections, hackerNews, { goTo(if (it == home[0]) 1 else Category.tabs.indexOf(it) + 1) }, { load(it, true) }, onOpen)
                             else category(shown[0], states[0], { load(shown, true) }, onOpen)
                         }
                     }
@@ -117,7 +122,7 @@ fun NewsScreen(
 }
 
 private fun LazyListScope.home(
-    sections: Map<Category, Section>, hackerNews: Boolean, seeAll: (Category) -> Unit, retry: (List<Category>) -> Unit, onOpen: (Article) -> Unit,
+    top: Map<Category, List<Article>>, sections: Map<Category, Section>, hackerNews: Boolean, seeAll: (Category) -> Unit, retry: (List<Category>) -> Unit, onOpen: (Article) -> Unit,
 ) {
     val shown = Category.home(hackerNews)
     val failed = shown.filter { sections[it]?.failed == true }
@@ -127,7 +132,7 @@ private fun LazyListScope.home(
     }
     val saved = failed.mapNotNull { sections[it]?.edition?.fetchedAt }.minOrNull()
     if (saved != null) item { Failure(saved) { retry(failed) } }
-    homeSections(sections.mapNotNull { (k, v) -> v.edition?.let { k to it } }.toMap(), hackerNews).forEach { (category, articles) ->
+    top.forEach { (category, articles) ->
         item(key = category.name) {
             Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 20.dp)) {
                 Text("Top ${category.homeCount} ${if (category == Category.HACKER_NEWS) "on" else "in"} ${category.label}",

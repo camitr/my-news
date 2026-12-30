@@ -4,6 +4,8 @@ Versions follow [Semantic Versioning](https://semver.org): MAJOR.MINOR.PATCH.
 
 ## Unreleased
 
+- Much faster: repeated stories are checked only when the news changes, and phones get an optimised build.
+
 ## 1.0.0 - 2026-12-30
 
 - Top 10 in Tech and top 5 each for India, World and Science on one page.

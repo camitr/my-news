@@ -158,8 +158,10 @@ private val STOP = ("the a an and or of to in on for with at by from as is are w
     "over into not no new says said say will can could has have had his her their how why what who when you your").split(" ").toSet()
 
 /** Word beginnings, so that "milk" matches "milked" and "Cuban" matches "Cuba's". */
+private val NOT_WORD = Regex("[^\\p{L}\\p{N}]+")
+
 private fun words(text: String): Set<String> = text.lowercase()
-    .split(Regex("[^\\p{L}\\p{N}]+")).filter { it.length > 2 && it !in STOP }.map { it.take(4) }.toSet()
+    .split(NOT_WORD).filter { it.length > 2 && it !in STOP }.map { it.take(4) }.toSet()
 
 private class Topic(a: Article) {
     val title = words(a.title)
@@ -210,11 +212,14 @@ fun rank(feeds: List<List<Article>>, now: Long, limit: Int = 25): List<Article> 
 
 /** Top stories for the home page; a story that fits two sections appears only in the first. */
 fun homeSections(editions: Map<Category, Edition>, hackerNews: Boolean = false): Map<Category, List<Article>> {
-    val shown = mutableListOf<Article>()
+    val shown = mutableListOf<Pair<Article, Topic>>()
     return Category.home(hackerNews).associateWith { category ->
-        editions[category]?.articles.orEmpty()
-            .filter { a -> shown.none { sameStory(it, a) } }
-            .take(category.homeCount).also { shown += it }
+        val picked = editions[category]?.articles.orEmpty().asSequence()
+            .map { it to Topic(it) } // once per story: this is the slow part
+            .filter { (a, topic) -> shown.none { (b, other) -> a.link == b.link || sameStory(topic, other) } }
+            .take(category.homeCount).toList()
+        shown += picked
+        picked.map { it.first }
     }
 }
 

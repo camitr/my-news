@@ -12,9 +12,9 @@ Check each publisher's feed terms before distributing the app.
 ## Build and test
 
     export JAVA_HOME=~/dev/jdk17
-    ./gradlew assembleDebug testDebugUnitTest
+    ./gradlew assembleRelease testDebugUnitTest
 
-The APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+The APK is written to `app/build/outputs/apk/release/app-release.apk`.
 
 ## Run on a phone over Wi-Fi
 
